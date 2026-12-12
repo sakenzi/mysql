@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL студиясы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Mono&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for learners: quiet chrome, the code and the tables are the show
+   IDEA a school notebook turned workbench: ink-blue band, the query written in pen, tables drawn as ruled cards
+   PICTURE the live editor with coloured SQL, its result tables, and an ER diagram of the database's tables and links
+   COLOUR white paper, fountain-pen blue #1e3a94, highlighter yellow for success, claret for strings, red pen for errors
+   TYPE PT Sans 700 + PT Sans, PT Mono for code (full Kazakh Cyrillic)
+   LAYOUT ink band; sidebar of databases and tables | editor, then tabs (result, diagram, table builder, history); phone: editor first, sidebar below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1530);
+--ink:light-dark(#141a2e,#e7ecff);
+--soft:light-dark(#4c5675,#a9b3d6);
+--line:light-dark(#d9dff0,#2a3561);
+--panel:light-dark(#f3f6fd,#141d42);
+--pen:light-dark(#1e3a94,#2f50bd);
+--pentext:light-dark(#1e3a94,#a9bcff);
+--hl:light-dark(#ffe45c,#e8c930);
+--red:light-dark(#c8281e,#ff7b70);
+--code:light-dark(#f8f9fe,#0a1029);
+--kw:light-dark(#1e3a94,#93a9ff);
+--str:light-dark(#a3153f,#ff9cb8);
+--num:light-dark(#0d7680,#5fd3dc);
+--cmt:light-dark(#7a839e,#7c87ad)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+code,pre,textarea,.mono,select.mono{font-family:"PT Mono",ui-monospace,Consolas,monospace}
+header{background:var(--pen);color:#fff;padding:14px max(2.5vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.hr{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:15px}
+.hr a{color:#fff}
+#save{background:rgba(255,255,255,.16);border-radius:16px;padding:4px 12px;white-space:nowrap}
+.app{display:grid;grid-template-columns:270px minmax(0,1fr)}
+aside{border-right:1px solid var(--line);padding:16px;background:var(--panel);order:-1}
+.work{padding:16px max(2vw,16px) 40px;display:grid;gap:12px;align-content:start}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 8px}
+h2{font-size:17px;margin:0}
+.sec+.sec{margin-top:22px}
+ul.dbl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.dbl li{display:flex;align-items:center;gap:4px}
+.dbl button.pick{flex:1;text-align:left;justify-content:flex-start;border-color:transparent;background:transparent;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.dbl li.on button.pick{background:var(--pen);color:#fff;font-weight:700}
+.dbl small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.dbl .ic{min-width:36px;padding:0 6px;font-size:13px}
+details.t{border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:6px}
+details.t summary{cursor:pointer;padding:8px 10px;font-family:"PT Mono",monospace;font-size:14px;display:flex;justify-content:space-between;gap:8px;list-style:none}
+details.t summary::-webkit-details-marker{display:none}
+details.t summary span{color:var(--soft);font-family:"PT Sans",sans-serif;font-size:13px;white-space:nowrap}
+details.t ul{list-style:none;margin:0;padding:0 10px 4px;font-size:14px}
+details.t li{display:flex;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding:3px 0}
+details.t li em{font-style:normal;color:var(--soft);font-size:13px;white-space:nowrap}
+.tact{display:flex;gap:6px;padding:4px 10px 10px;flex-wrap:wrap}
+.tact button{min-height:34px;font-size:13px;padding:0 10px}
+.tag{font-size:11px;font-weight:700;border-radius:4px;padding:0 4px;margin-left:4px;border:1px solid currentColor;color:var(--pentext)}
+.tag.fk{color:var(--str)}
+.muted{color:var(--soft);font-size:14px}
+button,.btn{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--pen)}
+button:focus-visible,.btn:focus-within,textarea:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+button.main{background:var(--pen);border-color:var(--pen);color:#fff;font-weight:700;min-height:44px;padding:0 20px}
+button:disabled{opacity:.5;cursor:wait}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tools .sn{font-family:"PT Mono",monospace;font-size:13px;min-height:36px;padding:0 10px}
+.tools .sp{flex:1}
+.edwrap{border:1px solid var(--line);border-radius:12px;background:var(--code);max-height:56vh;overflow:auto}
+.edwrap:focus-within{border-color:var(--pen);box-shadow:0 0 0 2px color-mix(in srgb,var(--pen) 30%,transparent)}
+.edin{position:relative}
+#hl,#ed{margin:0;padding:14px 16px;font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;letter-spacing:0;border:0}
+#hl{min-height:210px;color:var(--ink)}
+#ed{position:absolute;inset:0;width:100%;height:100%;resize:none;overflow:hidden;background:transparent;color:transparent;caret-color:var(--ink);outline:none}
+#ed::selection{background:color-mix(in srgb,var(--hl) 70%,transparent);color:transparent}
+.k{color:var(--kw);font-weight:700}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--cmt);font-style:italic}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;flex:none;min-height:44px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--pen);font-weight:700;color:var(--pentext)}
+.blk{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;background:var(--panel);font-size:14px;flex-wrap:wrap}
+.bh code{color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 200px}
+.bh button{min-height:32px;font-size:13px;padding:0 10px}
+.tbl{overflow:auto;max-height:380px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 12px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:360px;overflow:hidden;text-overflow:ellipsis}
+th{position:sticky;top:0;background:var(--bg);font-weight:700}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.nul{color:var(--soft);font-style:italic}
+.ok{padding:8px 12px;font-size:15px}
+.ok b{background:var(--hl);color:#1b1a10;padding:0 6px;border-radius:4px}
+.err{border:2px solid var(--red);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.err b{color:var(--red)}
+.err pre{margin:6px 0 0;white-space:pre-wrap;font-size:14px}
+.empty{padding:16px;color:var(--soft)}
+.er{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:36px 48px;padding:12px 4px 20px}
+.er svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.card{position:relative;z-index:1;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden;align-self:start;box-shadow:0 2px 0 var(--line)}
+.card h4{margin:0;background:var(--pen);color:#fff;font:700 15px "PT Mono",monospace;padding:8px 12px;display:flex;justify-content:space-between;gap:6px}
+.card h4 span{font:400 13px "PT Sans",sans-serif;opacity:.85;white-space:nowrap}
+.card.view h4{background:var(--soft)}
+.card ul{list-style:none;margin:0;padding:4px 0}
+.card li{display:flex;justify-content:space-between;gap:8px;padding:3px 12px;font-size:14px}
+.card li em{font-style:normal;color:var(--soft);font-size:13px}
+.card li.pk b{text-decoration:underline}
+.bld{display:grid;gap:12px;max-width:980px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) repeat(3,auto) minmax(0,.9fr) minmax(0,1.1fr) auto;gap:8px;align-items:center}
+.row.hd{font-size:13px;color:var(--soft)}
+input[type=text],select{font:inherit;font-size:16px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+label.ck{display:inline-flex;align-items:center;gap:4px;font-size:14px;white-space:nowrap;min-height:40px}
+label.ck input{width:18px;height:18px}
+.lbl{display:grid;gap:4px;font-size:14px;color:var(--soft);max-width:360px}
+pre.pv{margin:0;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hist button{width:100%;justify-content:flex-start;text-align:left;font-family:"PT Mono",monospace;font-size:14px;white-space:pre-wrap;padding:8px 12px;min-height:44px}
+.hist small{display:block;color:var(--soft);font-family:"PT Sans",sans-serif}
+.load{padding:12px 14px;border-radius:10px;background:var(--panel)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(10,15,40,.45)}
+dialog h3{margin:0 0 12px;font-size:22px}
+dialog .db{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+dialog .lbl{max-width:none;margin-top:10px}
+button.danger{border-color:var(--red);color:var(--red)}
+.fl{display:grid;gap:6px}
+.fl .btn,.fl button{width:100%;justify-content:flex-start}
+.fl input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}aside{order:2;border-right:0;border-top:1px solid var(--line)}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px;border:1px solid var(--line);border-radius:10px}.row.hd{display:none}}
+@media(max-width:600px){th,td{padding:5px 8px;font-size:14px}#hl,#ed{font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>SQL студиясы</h1>
+  <div class="hr"><span id="save" aria-live="polite">Жүктелуде…</span><a href="https://claude.ai/artifact/TQuF6QtpdBnxLZ3pCzgfT3">SQL сабақтары</a></div>
+</header>
+<div class="app">
+  <section class="work" aria-label="SQL редакторы">
+    <div class="load" id="load">SQLite қозғалтқышы жүктелуде… (шамамен 1 МБ, бір рет қана)</div>
+    <div class="tools">
+      <button class="main" id="run" disabled>Орындау</button>
+      <span class="muted">Ctrl + Enter. Белгілеп алсаңыз, тек белгіленгені орындалады.</span>
+      <span class="sp"></span>
+      <button class="sn" data-sn="create">CREATE TABLE</button>
+      <button class="sn" data-sn="insert">INSERT</button>
+      <button class="sn" data-sn="select">SELECT</button>
+      <button class="sn" data-sn="update">UPDATE</button>
+      <button class="sn" data-sn="alter">ALTER</button>
+      <button class="sn" data-sn="clear">Тазалау</button>
+    </div>
+    <div class="edwrap"><div class="edin"><pre id="hl" aria-hidden="true"></pre><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="SQL коды"></textarea></div></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="res">Нәтиже</button>
+      <button role="tab" aria-selected="false" data-tab="er">Схема</button>
+      <button role="tab" aria-selected="false" data-tab="bld">Кесте құрастыру</button>
+      <button role="tab" aria-selected="false" data-tab="hist">Тарих</button>
+    </div>
+    <div id="p-res" role="tabpanel"><div class="empty">Кодты жазып, «Орындау» батырмасын басыңыз.</div></div>
+    <div id="p-er" role="tabpanel" hidden></div>
+    <div id="p-bld" role="tabpanel" hidden>
+      <div class="bld">
+        <label class="lbl">Кесте атауы<input type="text" id="bname" value="books" class="mono"></label>
+        <div class="row hd"><span>Баған</span><span>Түрі</span><span>PK</span><span>NOT NULL</span><span>UNIQUE</span><span>Әдепкі мән</span><span>Сілтеме (FK)</span><span></span></div>
+        <div id="brows" class="fl" style="gap:8px"></div>
+        <div class="tools"><button id="badd">+ Баған қосу</button></div>
+        <pre class="pv" id="bpv"></pre>
+        <div class="tools"><button class="main" id="bmake">Кестені жасау</button><button id="bins">Редакторға қою</button></div>
+      </div>
+    </div>
+    <div id="p-hist" role="tabpanel" hidden></div>
+  </section>
+  <aside>
+    <div class="sec">
+      <div class="sh"><h2>Базалар</h2><button id="newdb">+ Жаңа база</button></div>
+      <ul class="dbl" id="dbl"></ul>
+    </div>
+    <div class="sec">
+      <div class="sh"><h2>Кестелер</h2><button id="newt">+ Кесте</button></div>
+      <div id="tree"></div>
+    </div>
+    <div class="sec fl">
+      <h2>Импорт және экспорт</h2>
+      <button id="copy">SQL кодын көшіру</button>
+      <button id="dlsql" hidden>SQL файлын жүктеу (.txt)</button>
+      <label class="btn">SQL файлын ашу (.sql, .txt)<input type="file" id="fsql" accept=".sql,.txt,text/plain"></label>
+      <label class="btn">SQLite файлын ашу (.db, .sqlite)<input type="file" id="fbin" accept=".db,.sqlite,.sqlite3,application/octet-stream"></label>
+      <p class="muted" id="where">Базалар сақталатын орын тексерілуде.</p>
+    </div>
+  </aside>
+</div>
+<dialog id="dlg"><form method="dialog" id="dform"><h3 id="dt"></h3><div id="dbody"></div><div class="db"><button value="no" formnovalidate>Болдырмау</button><button value="ok" class="main" id="dok">Жарайды</button></div></form></dialog>
+
+<script>
+{
+const TPL={
+mektep:{name:'мектеп',sql:`CREATE TABLE students (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  grade INTEGER
+);
+CREATE TABLE subjects (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL UNIQUE,
+  teacher TEXT
+);
+CREATE TABLE scores (
+  id INTEGER PRIMARY KEY,
+  student_id INTEGER NOT NULL REFERENCES students(id),
+  subject_id INTEGER NOT NULL REFERENCES subjects(id),
+  score INTEGER CHECK (score BETWEEN 0 AND 100),
+  exam_date TEXT
+);
+INSERT INTO students VALUES (1,'Айгерім Сейітова','Алматы',10),(2,'Нұрлан Әбенов','Астана',11),(3,'Дана Қасымова','Шымкент',9),(4,'Ерлан Бекұлы','Алматы',11),(5,'Әсел Жұмабаева','Қарағанды',10),(6,'Тимур Оспанов','Астана',9),(7,'Мадина Төлегенова','Алматы',11),(8,'Санжар Мұқанов','Ақтөбе',9);
+INSERT INTO subjects VALUES (1,'Математика','Серікбаева А.'),(2,'Информатика','Омаров Д.'),(3,'Физика','Ким В.'),(4,'Қазақ тілі','Есімова Г.');
+INSERT INTO scores (student_id,subject_id,score,exam_date) VALUES (1,1,88,'2026-11-10'),(1,2,95,'2026-11-12'),(2,1,72,'2026-11-10'),(2,3,81,'2026-11-14'),(3,2,90,'2026-11-12'),(3,4,77,'2026-11-18'),(4,1,64,'2026-11-10'),(4,2,99,'2026-11-12'),(5,3,85,'2026-11-14'),(5,4,92,'2026-11-18'),(6,1,58,'2026-11-10'),(6,2,74,'2026-11-12'),(7,3,96,'2026-11-14'),(7,4,83,'2026-11-18');`,
+q:`-- Мысал база: мектеп. Кодты өзгертіп, Ctrl + Enter басыңыз.
+SELECT st.name, su.title, sc.score
+FROM scores sc
+JOIN students st ON st.id = sc.student_id
+JOIN subjects su ON su.id = sc.subject_id
+ORDER BY sc.score DESC;`},
+dukken:{name:'дүкен',sql:`CREATE TABLE customers (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  phone TEXT,
+  city TEXT
+);
+CREATE TABLE products (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  category TEXT,
+  price REAL NOT NULL,
+  stock INTEGER DEFAULT 0
+);
+CREATE TABLE orders (
+  id INTEGER PRIMARY KEY,
+  customer_id INTEGER NOT NULL REFERENCES customers(id),
+  order_date TEXT DEFAULT CURRENT_DATE
+);
+CREATE TABLE order_items (
+  order_id INTEGER REFERENCES orders(id),
+  product_id INTEGER REFERENCES products(id),
+  qty INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (order_id, product_id)
+);
+INSERT INTO customers VALUES (1,'Ғалым Сапаров','+7 701 555 0101','Алматы'),(2,'Жанна Әлиева','+7 702 555 0102','Астана'),(3,'Бекзат Нұров','+7 705 555 0103','Шымкент');
+INSERT INTO products VALUES (1,'Дәптер 48 парақ','Кеңсе',350,120),(2,'Қалам, көк','Кеңсе',150,300),(3,'Рюкзак','Сөмке',12500,15),(4,'Калькулятор','Техника',4900,22),(5,'Сызғыш 30 см','Кеңсе',200,80);
+INSERT INTO orders VALUES (1,1,'2026-12-01'),(2,2,'2026-12-02'),(3,1,'2026-12-05');
+INSERT INTO order_items VALUES (1,1,5),(1,2,10),(2,3,1),(2,4,1),(3,5,2),(3,1,3);`,
+q:`-- Мысал база: дүкен. Әр тапсырыстың жалпы сомасы:
+SELECT o.id, c.name, SUM(p.price * i.qty) AS total
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+JOIN order_items i ON i.order_id = o.id
+JOIN products p ON p.id = i.product_id
+GROUP BY o.id
+ORDER BY total DESC;`},
+bos:{name:'жаңа_база',sql:'',q:`-- Жаңа бос база. Алғашқы кестені жасаңыз:
+CREATE TABLE notes (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  created TEXT DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO notes (title) VALUES ('Бірінші жазба');
+SELECT * FROM notes;`}};
+const SN={create:"CREATE TABLE table_name (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\n",insert:"INSERT INTO table_name (name) VALUES ('мән');\n",select:"SELECT * FROM table_name WHERE id = 1;\n",update:"UPDATE table_name SET name = 'жаңа мән' WHERE id = 1;\n",alter:"ALTER TABLE table_name ADD COLUMN age INTEGER;\n"};
+const KW=new Set('SELECT FROM WHERE AND OR NOT IN IS NULL LIKE GLOB BETWEEN ORDER BY GROUP HAVING LIMIT OFFSET AS DISTINCT JOIN LEFT RIGHT FULL INNER OUTER CROSS NATURAL ON USING INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE VIEW INDEX UNIQUE PRIMARY KEY FOREIGN REFERENCES DEFAULT CHECK CONSTRAINT DROP ALTER ADD COLUMN RENAME TO IF EXISTS INTEGER INT TEXT REAL NUMERIC BLOB VARCHAR BOOLEAN DATE DATETIME AUTOINCREMENT CASE WHEN THEN ELSE END UNION ALL EXCEPT INTERSECT ASC DESC COUNT SUM AVG MIN MAX BEGIN COMMIT ROLLBACK TRANSACTION TRIGGER PRAGMA WITH RECURSIVE REPLACE CASCADE ROUND LENGTH UPPER LOWER COALESCE IFNULL CAST TRUE FALSE CURRENT_DATE CURRENT_TIME CURRENT_TIMESTAMP SUBSTR TRIM STRFTIME TEMP TEMPORARY'.split(' '));
+const READ=/^(SELECT|WITH|EXPLAIN|PRAGMA|VALUES)$/;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qi=n=>/^[A-Za-z_][A-Za-z0-9_]*$/.test(n)&&!KW.has(n.toUpperCase())?n:'"'+String(n).replace(/"/g,'""')+'"';
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const newId=()=>'db'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+let SQL=null,cur=null,dbs=[],backend=null,dl=null,results=[],saving=false,again=false,tmr=0,loaded=false;
+const ed=$('ed'),hl=$('hl');
+
+function highlight(t){
+  const rx=/(--[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|('(?:[^']|'')*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)/g;let o='',i=0,m;
+  while((m=rx.exec(t))){o+=esc(t.slice(i,m.index));const v=esc(m[0]);
+    o+=m[1]?`<span class="c">${v}</span>`:m[2]?`<span class="s">${v}</span>`:m[3]?`<span class="n">${v}</span>`:KW.has(m[0].toUpperCase())?`<span class="k">${v}</span>`:v;i=rx.lastIndex}
+  return o+esc(t.slice(i));
+}
+function paint(){hl.innerHTML=highlight(ed.value)+'\n'}
+function setCode(t){ed.value=t;paint();if(cur)ls.set('sqlstudio-draft-'+cur.id,t)}
+function status(t){$('save').textContent=t}
+
+function rows(sdb,q){const r=sdb.exec(q);return r.length?r[0].values:[]}
+function lit(v){if(v===null)return'NULL';if(typeof v==='number')return Number.isFinite(v)?String(v):'NULL';if(v instanceof Uint8Array)return"X'"+Array.from(v,b=>b.toString(16).padStart(2,'0')).join('')+"'";return"'"+String(v).replace(/'/g,"''")+"'"}
+function dump(sdb){
+  const objs=rows(sdb,"SELECT type,name,sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY rowid");
+  const out=[];
+  for(const [t,,s] of objs)if(t==='table')out.push(s+';');
+  for(const [t,,s] of objs)if(t==='view')out.push(s+';');
+  for(const [t,n] of objs)if(t==='table'){const r=sdb.exec(`SELECT * FROM ${qi(n)}`);if(r.length)for(const v of r[0].values)out.push(`INSERT INTO ${qi(n)} VALUES(${v.map(lit).join(',')});`)}
+  if(rows(sdb,"SELECT 1 FROM sqlite_master WHERE name='sqlite_sequence'").length){out.push('DELETE FROM sqlite_sequence;');for(const v of rows(sdb,'SELECT name,seq FROM sqlite_sequence'))out.push(`INSERT INTO sqlite_sequence VALUES(${v.map(lit).join(',')});`)}
+  for(const [t,,s] of objs)if(t==='index'||t==='trigger')out.push(s+';');
+  return out.join('\n');
+}
+function openSdb(d){
+  if(d.sdb)return d.sdb;
+  const s=d.bytes?new SQL.Database(d.bytes):new SQL.Database();
+  if(!d.bytes&&d.dump){s.run('PRAGMA foreign_keys=OFF');s.run('BEGIN;'+d.dump+'\nCOMMIT;')}
+  s.run('PRAGMA foreign_keys=ON');d.sdb=s;delete d.bytes;return s;
+}
+function schema(sdb){
+  return rows(sdb,"SELECT type,name FROM sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY type,name").map(([type,name])=>{
+    const cols=rows(sdb,`PRAGMA table_info(${qi(name)})`).map(r=>({name:r[1],type:r[2],nn:!!r[3],pk:r[5]>0}));
+    const fks=type==='table'?rows(sdb,`PRAGMA foreign_key_list(${qi(name)})`).map(r=>({table:r[2],from:r[3],to:r[4]})):[];
+    let count='?';try{count=rows(sdb,`SELECT COUNT(*) FROM ${qi(name)}`)[0][0]}catch(e){}
+    return{type,name,cols,fks,count};
+  });
+}
+
+function renderDbs(){
+  $('dbl').innerHTML=dbs.map((d,i)=>`<li class="${d===cur?'on':''}"><button class="pick" data-db="${i}">${esc(d.name)}<small>${d.saved?'сақталған':'сақталмаған мысал'}</small></button><button class="ic" data-ren="${i}" aria-label="Атын өзгерту">Атау</button><button class="ic" data-del="${i}" aria-label="Базаны жою">Жою</button></li>`).join('')||'<li class="muted">База жоқ.</li>';
+}
+function renderSchema(){
+  if(!cur||!cur.sdb){$('tree').innerHTML='';$('p-er').innerHTML='';return}
+  const sc=schema(cur.sdb);cur.sc=sc;
+  $('tree').innerHTML=sc.map(t=>`<details class="t"><summary><b>${esc(t.name)}</b><span>${t.type==='view'?'көрініс · ':''}${esc(t.count)} жол</span></summary><ul>${t.cols.map(c=>{const f=t.fks.find(k=>k.from===c.name);return`<li><span>${esc(c.name)}${c.pk?'<span class="tag">PK</span>':''}${f?'<span class="tag fk">FK</span>':''}</span><em>${esc(c.type||'—')}${c.nn?' · NOT NULL':''}</em></li>`}).join('')}</ul><div class="tact"><button data-see="${esc(t.name)}">Деректерді көру</button><button data-info="${esc(t.name)}">Құрылымы</button><button data-drop="${esc(t.name)}" data-kind="${t.type}">Жою…</button></div></details>`).join('')||'<p class="muted">Кесте әлі жоқ. «+ Кесте» немесе CREATE TABLE арқылы жасаңыз.</p>';
+  const er=$('p-er');
+  if(!sc.length){er.innerHTML='<div class="empty">Бұл базада кесте жоқ. Кесте жасағаннан кейін олардың байланыс сызбасы осында шығады.</div>';return}
+  er.innerHTML=`<p class="muted" style="margin:4px 0 0">Сызықтар сыртқы кілттерді (FOREIGN KEY) көрсетеді: баған қай кестенің жолына сілтейді.</p><div class="er" id="erw"><svg id="ers" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker></defs></svg>${sc.map(t=>`<div class="card ${t.type}" data-card="${esc(t.name)}"><h4>${esc(t.name)}<span>${esc(t.count)} жол</span></h4><ul>${t.cols.map(c=>`<li class="${c.pk?'pk':''}" data-col="${esc(t.name+'.'+c.name)}"><b>${esc(c.name)}</b><em>${esc(c.type||'')}${t.fks.some(k=>k.from===c.name)?' · FK':''}</em></li>`).join('')}</ul></div>`).join('')}</div>`;
+  drawEr();
+}
+function drawEr(){
+  const w=$('erw'),s=$('ers');if(!w||!s||!cur||!cur.sc||$('p-er').hidden)return;
+  const B=w.getBoundingClientRect();let p='';
+  const find=(a,v)=>[...w.querySelectorAll(`[${a}]`)].find(e=>e.getAttribute(a)===v);
+  for(const t of cur.sc)for(const k of t.fks){
+    const a=find('data-col',t.name+'.'+k.from),tc=find('data-card',k.table);if(!a||!tc)continue;
+    const b=(k.to&&find('data-col',k.table+'.'+k.to))||tc.querySelector('h4');
+    const r1=a.getBoundingClientRect(),r2=b.getBoundingClientRect();
+    const y1=r1.top+r1.height/2-B.top,y2=r2.top+r2.height/2-B.top;
+    let x1,x2,c1,c2;
+    if(tc.contains(a)){x1=r1.right-B.left;x2=r2.right-B.left;c1=x1+40;c2=x2+40}
+    else if(r2.left>=r1.right-4){x1=r1.right-B.left;x2=r2.left-B.left;c1=x1+(x2-x1)/2;c2=c1}
+    else if(r2.right<=r1.left+4){x1=r1.left-B.left;x2=r2.right-B.left;c1=x1-(x1-x2)/2;c2=c1}
+    else{x1=r1.right-B.left;x2=r2.right-B.left;const m=Math.max(x1,x2)+30;c1=m;c2=m}
+    p+=`<path d="M${x1} ${y1}C${c1} ${y1} ${c2} ${y2} ${x2} ${y2}" fill="none" stroke="var(--str)" stroke-width="2" marker-end="url(#ar)"/><circle cx="${x1}" cy="${y1}" r="3.5" fill="var(--str)"/>`;
+  }
+  s.querySelectorAll('path,circle').forEach(e=>e.remove());s.insertAdjacentHTML('beforeend',p);
+}
+const erObs=new ResizeObserver(()=>drawEr());erObs.observe($('p-er'));
+
+function verbOf(t){const m=/^(?:\s|--[^\n]*\n?|\/\*[\s\S]*?\*\/)*([A-Za-z]+)/.exec(t);return m?m[1].toUpperCase():''}
+function okText(r){
+  const v=r.verb,t=r.text;
+  if(v==='CREATE'){const m=/CREATE\s+(?:TEMP\w*\s+)?(?:UNIQUE\s+)?(TABLE|VIEW|INDEX|TRIGGER)\s+(?:IF\s+NOT\s+EXISTS\s+)?([^\s(]+)/i.exec(t);return m?`${m[2]} ${({TABLE:'кестесі',VIEW:'көрінісі',INDEX:'индексі',TRIGGER:'триггері'})[m[1].toUpperCase()]} жасалды`:'Жасалды'}
+  if(v==='INSERT'||v==='REPLACE')return`${r.ch} жол қосылды`;
+  if(v==='UPDATE')return`${r.ch} жол жаңартылды`;
+  if(v==='DELETE')return`${r.ch} жол жойылды`;
+  if(v==='DROP')return'Жойылды';
+  if(v==='ALTER')return'Кесте өзгертілді';
+  return'Орындалды';
+}
+function run(sql){
+  if(!cur||!SQL)return;
+  sql=sql??(ed.selectionEnd>ed.selectionStart?ed.value.slice(ed.selectionStart,ed.selectionEnd):ed.value);
+  if(!sql.trim()){$('p-res').innerHTML='<div class="empty">Редактор бос.</div>';return}
+  const sdb=openSdb(cur),res=[],t0=performance.now();let it=null,st=null;
+  try{it=sdb.iterateStatements(sql);
+    for(st of it){const text=st.getSQL().trim(),cols=st.getColumnNames(),rs=[];while(st.step())rs.push(st.get());const verb=verbOf(text);
+      res.push({text,cols,rows:rs,verb,ch:/^(INSERT|UPDATE|DELETE|REPLACE)$/.test(verb)?sdb.getRowsModified():0});st=null}
+  }catch(e){res.push({err:String(e&&e.message||e),text:(st?st.getSQL():it?it.getRemainingSQL():sql).trim().slice(0,400)})}
+  const ms=Math.max(1,Math.round(performance.now()-t0));
+  results=res;showRes(res,ms);
+  const h=ls.get('sqlstudio-hist',[]);if(h[0]?.sql!==sql.trim()){h.unshift({sql:sql.trim().slice(0,4000),db:cur.name,at:Date.now()});ls.set('sqlstudio-hist',h.slice(0,40))}renderHist();
+  if(res.some(r=>!r.err&&!READ.test(r.verb))){renderSchema();dirty()}
+  else if(res.some(r=>!r.err&&r.verb==='PRAGMA'))renderSchema();
+}
+function showRes(res,ms){
+  tab('res');
+  if(!res.length){$('p-res').innerHTML='<div class="empty">Орындайтын сұрау табылмады (тек түсіндірме болуы мүмкін).</div>';return}
+  const okN=res.filter(r=>!r.err).length;
+  $('p-res').innerHTML=`<p class="muted" style="margin:0 0 8px">${okN} сұрау орындалды · ${ms} мс</p>`+res.map((r,i)=>{
+    if(r.err)return`<div class="err"><b>Қате.</b> ${esc(errKz(r.err))}<pre>${esc(r.err)}</pre><pre>${esc(r.text)}</pre>${okN?'<p class="muted" style="margin:6px 0 0">Бұған дейінгі сұраулар орындалып қойды.</p>':''}</div>`;
+    if(!r.cols.length)return`<div class="blk"><div class="ok"><b>${esc(okText(r))}</b> <code class="muted">${esc(r.text.replace(/\s+/g,' ').slice(0,90))}</code></div></div>`;
+    const shown=r.rows.slice(0,500);
+    return`<div class="blk"><div class="bh"><code>${esc(r.text.replace(/\s+/g,' ').slice(0,120))}</code><span>${r.rows.length} жол</span>${dl?`<button data-csv="${i}">CSV</button>`:''}<button data-cp="${i}">Көшіру</button></div><div class="tbl"><table><thead><tr>${r.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${shown.map(v=>`<tr>${v.map(x=>x===null?'<td class="nul">NULL</td>':x instanceof Uint8Array?`<td class="nul">BLOB ${x.length} байт</td>`:`<td class="${typeof x==='number'?'num':''}">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>${r.rows.length?'':'<div class="empty">Жол табылмады.</div>'}${r.rows.length>500?'<div class="empty">Алғашқы 500 жол көрсетілді.</div>':''}</div></div>`;
+  }).join('');
+}
+function errKz(m){
+  if(/no such table/i.test(m))return'Мұндай кесте жоқ. Атауын тексеріңіз немесе алдымен CREATE TABLE жасаңыз.';
+  if(/no such column/i.test(m))return'Мұндай баған жоқ. Сол жақтағы кесте құрылымын қараңыз.';
+  if(/already exists/i.test(m))return'Мұндай атаумен нысан бар. Басқа атау беріңіз немесе IF NOT EXISTS қосыңыз.';
+  if(/syntax error/i.test(m))return'Синтаксис қатесі: үтір, жақша немесе тырнақшаны тексеріңіз.';
+  if(/UNIQUE constraint/i.test(m))return'Бұл мән бағанда бар, ал баған қайталанбауы керек (UNIQUE немесе PRIMARY KEY).';
+  if(/NOT NULL constraint/i.test(m))return'NOT NULL бағанына мән берілмеді.';
+  if(/FOREIGN KEY constraint/i.test(m))return'Сыртқы кілт бұзылды: сілтенетін жол жоқ немесе оған басқа жолдар сілтейді.';
+  if(/CHECK constraint/i.test(m))return'CHECK шарты орындалмады: мән рұқсат етілген аралықта емес.';
+  if(/values for \d+ columns/i.test(m))return'Мәндер саны бағандар санына сәйкес емес.';
+  return'SQLite сұрауды орындай алмады.';
+}
+function csv(r){const f=x=>x===null?'':/[",\n;]/.test(String(x))?'"'+String(x).replace(/"/g,'""')+'"':String(x);return[r.cols,...r.rows].map(v=>v.map(f).join(',')).join('\r\n')}
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Көшірілді';setTimeout(()=>btn.textContent=o,1400)}}catch(e){status('Көшіру мүмкін болмады')}}
+async function save(name,data){if(!dl)return;try{await dl.save({filename:name,data});}catch(e){if(e&&e.code!=='declined')status('Файл сақталмады: '+(e.message||e.code))}}
+
+function dirty(){if(!cur)return;cur.dirty=true;status('Сақталуда…');clearTimeout(tmr);tmr=setTimeout(flush,700)}
+async function flush(){
+  clearTimeout(tmr);
+  if(!backend){return}
+  if(saving){again=true;return}
+  const d=dbs.find(x=>x.dirty&&x.sdb);if(!d)return;
+  saving=true;d.dirty=false;
+  try{const body={name:d.name,dump:dump(d.sdb),updated:Date.now()};
+    if(backend.mode==='cloud'&&new TextEncoder().encode(body.dump).length>250000)throw new Error('база бұлттағы 256 КБ шегінен асты; SQL файлын жүктеп алыңыз');
+    await backend.save(d.id,body);d.saved=true;d.dump=body.dump;status('Сақталды · '+hhmm());
+  }catch(e){d.dirty=true;status('Сақталмады: '+(e&&e.message||e&&e.code||e))}
+  saving=false;renderDbs();
+  if(again||dbs.some(x=>x.dirty&&x.sdb)){again=false;setTimeout(flush,300)}
+}
+function pick(d){
+  if(!d)return;cur=d;openSdb(d);ls.set('sqlstudio-last',d.id);
+  setCode(ls.get('sqlstudio-draft-'+d.id,d.q||`-- ${d.name} базасы\nSELECT name, type FROM sqlite_master;`));
+  renderDbs();renderSchema();
+  if(ed.value.split(';').every(s=>{const v=verbOf(s);return!v||READ.test(v)}))run(ed.value);
+  else{results=[];$('p-res').innerHTML='<div class="empty">Редактордағы код базаны өзгертеді, сондықтан өздігінен орындалмады. Дайын болсаңыз, «Орындау» батырмасын басыңыз.</div>'}
+  status(d.saved?'Сақталған база':backend?'Мысал база · өзгерткенде сақталады':'Мысал база');
+}
+function fromTpl(k,name){const t=TPL[k];return{id:newId(),name:name||t.name,dump:t.sql,q:t.q,saved:false}}
+
+const dlg=$('dlg');
+function ask(title,body,okLabel,danger){return new Promise(res=>{$('dt').textContent=title;$('dbody').innerHTML=body;$('dok').textContent=okLabel||'Жарайды';$('dok').className=danger?'danger':'main';dlg.returnValue='';dlg.onclose=()=>res(dlg.returnValue==='ok'?new FormData($('dform')):null);dlg.showModal();const f=dlg.querySelector('input');if(f)f.select()})}
+
+/* table builder */
+const TYPES=['INTEGER','TEXT','REAL','NUMERIC','BLOB'];
+let cols=[{name:'id',type:'INTEGER',pk:true,nn:false,uq:false,def:'',ref:''},{name:'title',type:'TEXT',pk:false,nn:true,uq:false,def:'',ref:''},{name:'year',type:'INTEGER',pk:false,nn:false,uq:false,def:'',ref:''}];
+function refOpts(sel){const o=['<option value="">—</option>'];if(cur&&cur.sc)for(const t of cur.sc)if(t.type==='table')for(const c of t.cols)if(c.pk||t.cols.length<20){const v=t.name+'('+c.name+')';o.push(`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(v)}</option>`)}return o.join('')}
+function bRows(){$('brows').innerHTML=cols.map((c,i)=>`<div class="row" data-i="${i}"><input type="text" class="mono" data-f="name" value="${esc(c.name)}" aria-label="Баған атауы"><select data-f="type" aria-label="Түрі">${TYPES.map(t=>`<option${t===c.type?' selected':''}>${t}</option>`).join('')}</select><label class="ck"><input type="checkbox" data-f="pk"${c.pk?' checked':''}>PK</label><label class="ck"><input type="checkbox" data-f="nn"${c.nn?' checked':''}>NOT NULL</label><label class="ck"><input type="checkbox" data-f="uq"${c.uq?' checked':''}>UNIQUE</label><input type="text" data-f="def" value="${esc(c.def)}" placeholder="әдепкі мән" aria-label="Әдепкі мән"><select data-f="ref" aria-label="Сілтеме">${refOpts(c.ref)}</select><button data-rm="${i}" aria-label="Бағанды өшіру">Өшіру</button></div>`).join('');bPv()}
+function bSql(){
+  const name=$('bname').value.trim()||'table_name',pks=cols.filter(c=>c.pk&&c.name.trim());
+  const lines=cols.filter(c=>c.name.trim()).map(c=>{let s='  '+qi(c.name.trim())+' '+c.type;if(c.pk&&pks.length===1)s+=' PRIMARY KEY';if(c.nn)s+=' NOT NULL';if(c.uq)s+=' UNIQUE';
+    const d=c.def.trim();if(d)s+=' DEFAULT '+(/^(-?\d+(\.\d+)?|NULL|CURRENT_(DATE|TIME|TIMESTAMP))$/i.test(d)?d.toUpperCase().replace(/^(-?\d)/,'$1'):/^'.*'$/.test(d)?d:"'"+d.replace(/'/g,"''")+"'");
+    if(c.ref){const m=/^(.*)\((.*)\)$/.exec(c.ref);if(m)s+=` REFERENCES ${qi(m[1])}(${qi(m[2])})`}return s});
+  if(pks.length>1)lines.push('  PRIMARY KEY ('+pks.map(c=>qi(c.name.trim())).join(', ')+')');
+  return`CREATE TABLE ${qi(name)} (\n${lines.join(',\n')}\n);`;
+}
+function bPv(){$('bpv').innerHTML=highlight(bSql())}
+
+function tab(n){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===n));['res','er','bld','hist'].forEach(k=>$('p-'+k).hidden=k!==n);if(n==='er')requestAnimationFrame(drawEr);if(n==='bld')bRows()}
+function renderHist(){const h=ls.get('sqlstudio-hist',[]);$('p-hist').innerHTML=h.length?`<ul class="hist">${h.map((x,i)=>`<li><button data-h="${i}">${esc(x.sql.length>300?x.sql.slice(0,300)+'…':x.sql)}<small>${esc(x.db||'')} · ${esc(new Date(x.at).toLocaleString('kk-KZ'))}</small></button></li>`).join('')}</ul>`:'<div class="empty">Тарих бос. Орындалған кодтар осында сақталады (тек осы браузерде).</div>'}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.tab)return tab(D.tab);
+  if(D.db){await flush();return pick(dbs[+D.db])}
+  if(D.sn){if(D.sn==='clear')setCode('');else{const p=ed.selectionStart;ed.setRangeText(SN[D.sn],p,ed.selectionEnd,'end');paint();setCode(ed.value)}ed.focus();return}
+  if(D.see){setCode(`SELECT * FROM ${qi(D.see)} LIMIT 100;`);return run()}
+  if(D.info){setCode(`PRAGMA table_info(${qi(D.info)});`);return run()}
+  if(D.drop){setCode(`-- Абайлаңыз: бұл ${D.kind==='view'?'көріністі':'кестені және оның барлық деректерін'} жояды.\nDROP ${D.kind==='view'?'VIEW':'TABLE'} ${qi(D.drop)};`);ed.focus();return}
+  if(D.csv){const r=results[+D.csv];return save('natije.csv','﻿'+csv(r))}
+  if(D.cp){const r=results[+D.cp];return copyText(csv(r).replace(/,/g,'\t'),b)}
+  if(D.h){const h=ls.get('sqlstudio-hist',[])[+D.h];if(h){setCode(h.sql);ed.focus()}return}
+  if(D.rm){cols.splice(+D.rm,1);return bRows()}
+  if(D.ren){const d=dbs[+D.ren];const f=await ask('Базаның атауы',`<label class="lbl">Жаңа атау<input type="text" name="n" required maxlength="60" value="${esc(d.name)}"></label>`,'Сақтау');if(f){d.name=String(f.get('n')).trim()||d.name;renderDbs();if(d.sdb){d.dirty=true;flush()}}return}
+  if(D.del){const d=dbs[+D.del];const f=await ask('Базаны жою',`<p><b>${esc(d.name)}</b> базасы және оның барлық кестелері біржола жойылады. Мұны қайтару мүмкін емес.</p>`,'Жою',true);
+    if(f){try{if(d.saved&&backend)await backend.del(d.id)}catch(err){status('Жою сәтсіз: '+(err.message||err.code));return}
+      if(d.sdb)d.sdb.close();dbs.splice(+D.del,1);ls.set('sqlstudio-draft-'+d.id,null);
+      if(!dbs.length)dbs.push(fromTpl('bos'));if(cur===d)pick(dbs[0]);else renderDbs();status('База жойылды')}return}
+});
+$('run').onclick=()=>run();
+$('newdb').onclick=async()=>{const f=await ask('Жаңа база',`<label class="lbl">Атауы<input type="text" name="n" required maxlength="60" value="база_${dbs.length+1}"></label><label class="lbl">Неден бастау керек<select name="t"><option value="bos">Бос база</option><option value="mektep">Мысал: мектеп (оқушылар, пәндер, бағалар)</option><option value="dukken">Мысал: дүкен (клиенттер, тауарлар, тапсырыстар)</option></select></label>`,'Жасау');
+  if(!f)return;await flush();const d=fromTpl(f.get('t'),String(f.get('n')).trim());dbs.push(d);pick(d);d.dirty=true;flush()};
+$('newt').onclick=()=>{tab('bld');$('bname').focus()};
+$('badd').onclick=()=>{cols.push({name:'col'+(cols.length+1),type:'TEXT',pk:false,nn:false,uq:false,def:'',ref:''});bRows();const r=$('brows').lastElementChild;if(r)r.querySelector('input').select()};
+$('brows').addEventListener('input',e=>{const r=e.target.closest('[data-i]'),f=e.target.dataset.f;if(!r||!f)return;const c=cols[+r.dataset.i];c[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(f==='pk'&&c.pk&&c.type==='INTEGER'&&cols.filter(x=>x.pk).length===1)c.nn=false;bPv()});
+$('bname').addEventListener('input',bPv);
+$('bins').onclick=()=>{setCode(bSql()+'\n');ed.focus()};
+$('bmake').onclick=()=>{const s=bSql();setCode(s+'\n');run(s)};
+$('copy').onclick=e=>cur&&copyText(dump(openSdb(cur)),e.target);
+$('dlsql').onclick=()=>cur&&save((cur.name||'baza')+'.sql.txt',dump(openSdb(cur)));
+$('fsql').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!cur)return;const t=await f.text();setCode(t);run(t)};
+$('fbin').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!SQL)return;
+  try{const bytes=new Uint8Array(await f.arrayBuffer());const d={id:newId(),name:f.name.replace(/\.[^.]+$/,'')||'импорт',bytes,saved:false};openSdb(d);rows(d.sdb,'SELECT count(*) FROM sqlite_master');await flush();dbs.push(d);pick(d);d.dirty=true;flush()}
+  catch(err){$('p-res').innerHTML=`<div class="err"><b>Файл ашылмады.</b> Бұл SQLite базасының файлы емес сияқты.<pre>${esc(err.message||err)}</pre></div>`;tab('res')}};
+ed.addEventListener('input',()=>{paint();if(cur)ls.set('sqlstudio-draft-'+cur.id,ed.value)});
+ed.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
+  else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ed.setRangeText('  ',ed.selectionStart,ed.selectionEnd,'end');paint()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target!==ed&&!dlg.open){e.preventDefault();run()}});
+
+/* storage */
+function localBackend(){
+  const K='sqlstudio-dbs';
+  return{mode:'local',list:async()=>Object.entries(ls.get(K,{})).map(([id,v])=>({id,...v})),
+    save:async(id,b)=>{const all=ls.get(K,{});all[id]=b;if(!ls.set(K,all))throw new Error('браузер жады толды')},
+    del:async id=>{const all=ls.get(K,{});delete all[id];ls.set(K,all)}};
+}
+async function initStore(){
+  const c=window.claude;let store=null,uid=null;
+  if(c&&typeof c.use==='function'){
+    try{const [s,u,d]=await Promise.all([c.use('db'),c.use('user'),c.use('downloads')]);store=s;dl=d;uid=u?await u.id():null}catch(e){}
+  }
+  if(dl)$('dlsql').hidden=false;
+  if(store&&uid){
+    const col=store.collection('data/users/'+uid);
+    backend={mode:'cloud',list:async()=>{const s=await col.get();return s.docs.map(x=>({id:x.id,...x.data()}))},save:(id,b)=>col.doc(id).set(b),del:id=>col.doc(id).delete()};
+    $('where').textContent='Базаларыңыз Claude аккаунтыңызда сақталады: оларды тек сіз көресіз, басқа құрылғыдан да ашылады.';
+  }else{backend=localBackend();$('where').textContent='Базалар тек осы браузерде сақталады. Маңызды базаны SQL коды ретінде көшіріп алыңыз.'}
+  let list=null;
+  try{list=await Promise.race([backend.list(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),10000))])}
+  catch(e){status('Сақталған базаларға қосылу мүмкін болмады');return}
+  loaded=true;
+  const fresh=list.filter(x=>typeof x.dump==='string').sort((a,b)=>(b.updated||0)-(a.updated||0)).map(x=>({id:x.id,name:String(x.name||'база'),dump:x.dump,saved:true}));
+  const touched=dbs.filter(d=>d.saved||d.dirty);
+  dbs=[...touched,...fresh.filter(f=>!touched.some(t=>t.id===f.id))];
+  if(!dbs.length){dbs=[cur];status('Мысал база · өзгерткенде сақталады');renderDbs();return}
+  const last=ls.get('sqlstudio-last',null);
+  if(dbs.includes(cur)){renderDbs();flush();status(cur.saved?'Сақталды':'Сақталуда…')}
+  else pick(dbs.find(d=>d.id===last)||dbs[0]);
+  if(dbs.some(d=>d.dirty))flush();
+}
+
+function boot(){
+  window.initSqlJs().then(S=>{SQL=S;$('load').remove();$('run').disabled=false;
+    cur=fromTpl('mektep');dbs=[cur];pick(cur);renderHist();initStore();
+  }).catch(e=>{$('load').textContent='SQLite іске қосылмады: '+(e.message||e)});
+}
+paint();
+function load(src,next){const s=document.createElement('script');s.src=src;s.onload=boot;s.onerror=next;document.body.appendChild(s)}
+load('https://cdn.jsdelivr.net/npm/sql.js@1.8.0/dist/sql-asm.js',()=>load('https://unpkg.com/sql.js@1.8.0/dist/sql-asm.js',()=>{$('load').textContent='SQLite қозғалтқышын жүктеу мүмкін болмады. Интернетті тексеріп, бетті жаңартыңыз.'}));
+}
+</script>
+</body>
+</html>
